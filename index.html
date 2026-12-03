@@ -97,13 +97,14 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
       <li>Your API key is stored only in this browser on your computer. It's sent only to Google to run your lookups. It isn't sent to the page's author or anyone else. To erase it, click the gear and then Remove key.</li>
       <li>Search for the place by name above the map. Picking it looks it up right away.</li>
       <li>Or, in WME, select the Google Maps pin, copy its permalink, paste it on the right and click Look Up. A Place ID works too.</li>
+      <li>A link ending in <code>#place=PLACE_ID</code> opens this page and looks that place up. The WME Place Coordinates Assist script has a button that does this.</li>
       <li>Every point starts out checked. Uncheck the ones you don't want, or use All / None, then click Copy selected. Each row also has its own Copy button. Each point copies as its type (Pin, Entrance, Parking or Navigation point) on one line and the coordinates on the next.</li>
       <li>Map labels match the list: Pin, E = entrance, P = parking navigation point, N or another letter = other navigation points.</li>
     </ol>
     <p class="small"><strong>Disclaimer:</strong> The map and place data shown here are owned by Google and its data providers. They must be used in accordance with the <a href="https://cloud.google.com/maps-platform/terms" target="_blank" rel="noopener">Google Maps Platform Terms of Service</a>.</p>
     <div class="small">Data from the Google <a href="https://developers.google.com/maps/documentation/places/web-service/place-details" target="_blank" rel="noopener">Place Details (New)</a> API.</div>
   </details>
-  <footer>Version 2026.12.03.09 &middot; TxAgBQ</footer>
+  <footer>Version 2026.12.03.10 &middot; TxAgBQ</footer>
 </main>
 <script>
 
@@ -396,6 +397,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
     if (!value) { showError('Paste your API key first.'); return; }
     showError('');
     saveKey(value);
+    lookupFromAddress();
   });
   $('removeKeyBtn').addEventListener('click', () => { $('apiKey').value = ''; saveKey(''); });
   $('apiKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('saveKeyBtn').click(); });
@@ -410,8 +412,21 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
   $('lookupBtn').addEventListener('click', lookupPlace);
   $('placeId').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupPlace(); });
 
+  // #place=ID in the address fills the box and looks it up. With no key yet, it waits for Save key.
+  function lookupFromAddress() {
+    const id = new URLSearchParams(location.hash.slice(1)).get('place');
+    if (!id) return;
+    $('placeId').value = id;
+    if (!apiKey) { openSettings(true); showError('Save your API key to look up this place.'); return; }
+    // cleared so a reload doesn't spend another lookup, and the same place can be sent again
+    history.replaceState(null, '', location.pathname + location.search);
+    lookupPlace();
+  }
+  window.addEventListener('hashchange', lookupFromAddress);
+
   if (apiKey) ensureMap().catch((err) => showError(err.message));
   else openSettings(true);
+  lookupFromAddress();
 </script>
 </body>
 </html>
