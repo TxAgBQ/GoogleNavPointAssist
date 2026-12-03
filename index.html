@@ -30,6 +30,11 @@ input[type=text],input[type=password]{width:100%;background:var(--bg);border:1px
 .point-row:last-child{border-bottom:0}
 .badge{display:inline-block;min-width:30px;text-align:center;border-radius:10px;padding:1px 7px;font-weight:700;font-size:.75rem;margin-right:7px;border:2px solid #fff}
 .coords{font:.8rem var(--mono);margin-top:3px}
+.point-main{display:flex;gap:9px;align-items:flex-start;flex:1;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
+.copy-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.copy-bar label{display:flex;gap:9px;align-items:center;cursor:pointer;font-size:.85rem}
+.copy-bar input{margin:0}
 .place-name{font-weight:700;font-size:1.05rem}
 .error{display:none;border:1px solid var(--error);color:var(--error);border-radius:5px;padding:10px;font-size:.85rem;margin-bottom:12px}
 details{margin-top:4px}
@@ -75,6 +80,10 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
         <div class="place-name" id="placeName"></div>
         <div class="small" id="placeAddr"></div>
         <div class="small" id="placeIdEcho" style="font-family:var(--mono);word-break:break-all"></div>
+        <div class="copy-bar">
+          <label><input type="checkbox" id="selectAll" checked> All / None</label>
+          <button class="primary" id="copySelectedBtn">Copy selected</button>
+        </div>
         <div id="points"></div>
       </div>
     </div>
@@ -88,12 +97,13 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
       <li>Your API key is stored only in this browser on your computer. It's sent only to Google to run your lookups. It isn't sent to the page's author or anyone else. To erase it, click the gear and then Remove key.</li>
       <li>Search for the place by name above the map. Picking it looks it up right away.</li>
       <li>Or, in WME, select the Google Maps pin, copy its permalink, paste it on the right and click Look Up. A Place ID works too.</li>
-      <li>Copy the coordinates you need (usually a navigation point) and paste them into WME's search bar.</li>
+      <li>Every point starts out checked. Uncheck the ones you don't want, or use All / None, then click Copy selected. Each row also has its own Copy button. Each point copies as the name on one line and the coordinates on the next.</li>
       <li>Map labels match the list: Pin, E = entrance, P = parking navigation point, N or another letter = other navigation points.</li>
     </ol>
+    <p class="small"><strong>Disclaimer:</strong> The map and place data shown here are owned by Google and its data providers. They must be used in accordance with the <a href="https://cloud.google.com/maps-platform/terms" target="_blank" rel="noopener">Google Maps Platform Terms of Service</a>.</p>
     <div class="small">Data from the Google <a href="https://developers.google.com/maps/documentation/places/web-service/place-details" target="_blank" rel="noopener">Place Details (New)</a> API.</div>
   </details>
-  <footer>Version 2026.12.03.07 &middot; TxAgBQ</footer>
+  <footer>Version 2026.12.03.08 &middot; TxAgBQ</footer>
 </main>
 <script>
 
@@ -229,9 +239,40 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
     return points;
   }
 
-  function buildRow(point) {
+  // Name on one line, coordinates on the next.
+  function copyText(button, text) {
+    const original = button.dataset.label || (button.dataset.label = button.textContent);
+    navigator.clipboard.writeText(text).then(() => {
+      button.textContent = 'Copied';
+      button.classList.add('pressed');
+      clearTimeout(button.resetTimer);
+      button.resetTimer = setTimeout(() => { button.textContent = original; button.classList.remove('pressed'); }, 1200);
+    }).catch(() => showError('Could not copy. Select the coordinates and press Ctrl+C.'));
+  }
+
+  function pointBoxes() {
+    return [...$('points').querySelectorAll('input[type=checkbox]')];
+  }
+
+  // Keeps the All / None box and the Copy selected button in step with the rows.
+  function syncSelection() {
+    const boxes = pointBoxes();
+    const checked = boxes.filter((b) => b.checked).length;
+    $('selectAll').checked = checked > 0 && checked === boxes.length;
+    $('selectAll').indeterminate = checked > 0 && checked < boxes.length;
+    $('copySelectedBtn').disabled = checked === 0;
+  }
+
+  function buildRow(point, placeName) {
     const row = document.createElement('div');
     row.className = 'point-row';
+    const main = document.createElement('label');
+    main.className = 'point-main';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = true;
+    box.dataset.text = `${placeName} - ${point.label}\n${formatCoords(point.location)}`;
+    box.addEventListener('change', syncSelection);
     const left = document.createElement('div');
     const badge = document.createElement('span');
     badge.className = 'badge';
@@ -245,16 +286,11 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
     coords.className = 'coords';
     coords.textContent = formatCoords(point.location);
     left.append(badge, name, coords);
+    main.append(box, left);
     const copy = document.createElement('button');
     copy.textContent = 'Copy';
-    copy.addEventListener('click', () => {
-      navigator.clipboard.writeText(coords.textContent).then(() => {
-        copy.textContent = 'Copied';
-        copy.classList.add('pressed');
-        setTimeout(() => { copy.textContent = 'Copy'; copy.classList.remove('pressed'); }, 1200);
-      }).catch(() => showError('Could not copy. Select the coordinates and press Ctrl+C.'));
-    });
-    row.append(left, copy);
+    copy.addEventListener('click', () => copyText(copy, box.dataset.text));
+    row.append(main, copy);
     return row;
   }
 
@@ -304,12 +340,14 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
       if (seq !== lookupSeq) return;
 
       const points = collectPoints(data);
-      $('placeName').textContent = (data.displayName && data.displayName.text) || '(no name returned)';
+      const placeName = (data.displayName && data.displayName.text) || '(no name returned)';
+      $('placeName').textContent = placeName;
       $('placeAddr').textContent = data.formattedAddress || '';
       $('placeIdEcho').textContent = data.id;
       const list = $('points');
       list.innerHTML = '';
-      points.forEach((p) => list.appendChild(buildRow(p)));
+      points.forEach((p) => list.appendChild(buildRow(p, placeName)));
+      syncSelection();
       if (!(data.entrances || []).length) list.appendChild(noneRow('No entrance returned for this place'));
       if (!(data.navigationPoints || []).length) list.appendChild(noneRow('No navigation point returned for this place'));
       $('results').hidden = false;
@@ -355,6 +393,14 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
   });
   $('removeKeyBtn').addEventListener('click', () => { $('apiKey').value = ''; saveKey(''); });
   $('apiKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('saveKeyBtn').click(); });
+  $('selectAll').addEventListener('change', () => {
+    pointBoxes().forEach((b) => { b.checked = $('selectAll').checked; });
+    syncSelection();
+  });
+  $('copySelectedBtn').addEventListener('click', () => {
+    const text = pointBoxes().filter((b) => b.checked).map((b) => b.dataset.text).join('\n');
+    copyText($('copySelectedBtn'), text);
+  });
   $('lookupBtn').addEventListener('click', lookupPlace);
   $('placeId').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupPlace(); });
 
