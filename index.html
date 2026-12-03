@@ -97,13 +97,13 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
       <li>Your API key is stored only in this browser on your computer. It's sent only to Google to run your lookups. It isn't sent to the page's author or anyone else. To erase it, click the gear and then Remove key.</li>
       <li>Search for the place by name above the map. Picking it looks it up right away.</li>
       <li>Or, in WME, select the Google Maps pin, copy its permalink, paste it on the right and click Look Up. A Place ID works too.</li>
-      <li>Every point starts out checked. Uncheck the ones you don't want, or use All / None, then click Copy selected. Each row also has its own Copy button. Each point copies as the name on one line and the coordinates on the next.</li>
+      <li>Every point starts out checked. Uncheck the ones you don't want, or use All / None, then click Copy selected. Each row also has its own Copy button. Each point copies as its type (Pin, Entrance, Parking or Navigation point) on one line and the coordinates on the next.</li>
       <li>Map labels match the list: Pin, E = entrance, P = parking navigation point, N or another letter = other navigation points.</li>
     </ol>
     <p class="small"><strong>Disclaimer:</strong> The map and place data shown here are owned by Google and its data providers. They must be used in accordance with the <a href="https://cloud.google.com/maps-platform/terms" target="_blank" rel="noopener">Google Maps Platform Terms of Service</a>.</p>
     <div class="small">Data from the Google <a href="https://developers.google.com/maps/documentation/places/web-service/place-details" target="_blank" rel="noopener">Place Details (New)</a> API.</div>
   </details>
-  <footer>Version 2026.12.03.08 &middot; TxAgBQ</footer>
+  <footer>Version 2026.12.03.09 &middot; TxAgBQ</footer>
 </main>
 <script>
 
@@ -263,7 +263,14 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
     $('copySelectedBtn').disabled = checked === 0;
   }
 
-  function buildRow(point, placeName) {
+  // The word copied above the coordinates; numbered only when there are several of a kind.
+  function copyName(point, points) {
+    const kind = (p) => p.label === 'Pin' ? 'Pin' : p.name === 'Entrance' ? 'Entrance' : p.label[0] === 'P' ? 'Parking' : 'Navigation point';
+    const same = points.filter((p) => kind(p) === kind(point));
+    return same.length > 1 ? `${kind(point)} ${same.indexOf(point) + 1}` : kind(point);
+  }
+
+  function buildRow(point, points) {
     const row = document.createElement('div');
     row.className = 'point-row';
     const main = document.createElement('label');
@@ -271,7 +278,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
     const box = document.createElement('input');
     box.type = 'checkbox';
     box.checked = true;
-    box.dataset.text = `${placeName} - ${point.label}\n${formatCoords(point.location)}`;
+    box.dataset.text = `${copyName(point, points)}\n${formatCoords(point.location)}`;
     box.addEventListener('change', syncSelection);
     const left = document.createElement('div');
     const badge = document.createElement('span');
@@ -340,13 +347,12 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
       if (seq !== lookupSeq) return;
 
       const points = collectPoints(data);
-      const placeName = (data.displayName && data.displayName.text) || '(no name returned)';
-      $('placeName').textContent = placeName;
+      $('placeName').textContent = (data.displayName && data.displayName.text) || '(no name returned)';
       $('placeAddr').textContent = data.formattedAddress || '';
       $('placeIdEcho').textContent = data.id;
       const list = $('points');
       list.innerHTML = '';
-      points.forEach((p) => list.appendChild(buildRow(p, placeName)));
+      points.forEach((p) => list.appendChild(buildRow(p, points)));
       syncSelection();
       if (!(data.entrances || []).length) list.appendChild(noneRow('No entrance returned for this place'));
       if (!(data.navigationPoints || []).length) list.appendChild(noneRow('No navigation point returned for this place'));
