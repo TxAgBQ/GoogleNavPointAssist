@@ -25,7 +25,7 @@ input[type=text],input[type=password]{width:100%;background:var(--bg);border:1px
 @media(max-width:860px){.layout{grid-template-columns:1fr}}
 #autocompleteContainer{margin-bottom:8px;color-scheme:light}
 #autocompleteContainer>*{width:100%}
-#map{height:calc(100vh - 230px);min-height:360px;border-radius:6px;overflow:hidden;background:var(--bg)}
+#map{height:calc(100vh - 260px);min-height:360px;border-radius:6px;overflow:hidden;background:var(--bg)}
 .point-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .point-row:last-child{border-bottom:0}
 .badge{display:inline-block;min-width:30px;text-align:center;border-radius:10px;padding:1px 7px;font-weight:700;font-size:.75rem;margin-right:7px;border:2px solid #fff}
@@ -65,6 +65,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
 
   <div class="layout">
     <div class="panel">
+      <div class="small" style="margin-bottom:6px">Tip: typing a name here uses more of your API key's quota, since each letter can count as a request. Pasting a Place ID or WME permalink into the Place ID box is cheaper.</div>
       <div id="autocompleteContainer"></div>
       <div id="map"></div>
     </div>
@@ -104,7 +105,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
     <p class="small"><strong>Disclaimer:</strong> The map and place data shown here are owned by Google and its data providers. They must be used in accordance with the <a href="https://cloud.google.com/maps-platform/terms" target="_blank" rel="noopener">Google Maps Platform Terms of Service</a>.</p>
     <div class="small">Data from the Google <a href="https://developers.google.com/maps/documentation/places/web-service/place-details" target="_blank" rel="noopener">Place Details (New)</a> API.</div>
   </details>
-  <footer>Version 2026.12.03.11 &middot; TxAgBQ</footer>
+  <footer>Version 2026.12.03.12 &middot; TxAgBQ</footer>
 </main>
 <script>
 
@@ -192,7 +193,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
         await google.maps.importLibrary('places');
         await google.maps.importLibrary('maps');
         await google.maps.importLibrary('marker');
-        map = new google.maps.Map($('map'), { center: { lat: 31.0, lng: -99.0 }, zoom: 6, mapId: 'DEMO_MAP_ID' });
+        map = new google.maps.Map($('map'), { center: { lat: 31.0, lng: -99.0 }, zoom: 6, mapTypeId: 'hybrid', mapId: 'DEMO_MAP_ID' });
         const search = new google.maps.places.PlaceAutocompleteElement();
         $('autocompleteContainer').appendChild(search);
         // Google's error event carries no reason, so name the likely ones.
