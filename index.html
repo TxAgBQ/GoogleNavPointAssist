@@ -98,13 +98,13 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
       <li>Search for the place by name above the map. Picking it looks it up right away.</li>
       <li>Or, in WME, select the Google Maps pin, copy its permalink, paste it on the right and click Look Up. A Place ID works too.</li>
       <li>A link ending in <code>#place=PLACE_ID</code> opens this page and looks that place up. The WME Place Coordinates Assist script has a button that does this.</li>
-      <li>Every point starts out checked. Uncheck the ones you don't want, or use All / None, then click Copy selected. Each row also has its own Copy button. Each point copies as its type (Pin, Entrance, Parking or Navigation point) on one line and the coordinates on the next.</li>
+      <li>Every point starts out checked. Uncheck the ones you don't want, or use All / None, then click Copy selected. Each row also has its own Copy button. Each point copies as its type (Pin, Entrance, Parking or Navigation point) on one line and the coordinates on the next. A first line with <code>Name:</code> and the place name is added when Google returns one.</li>
       <li>Map labels match the list: Pin, E = entrance, P = parking navigation point, N or another letter = other navigation points.</li>
     </ol>
     <p class="small"><strong>Disclaimer:</strong> The map and place data shown here are owned by Google and its data providers. They must be used in accordance with the <a href="https://cloud.google.com/maps-platform/terms" target="_blank" rel="noopener">Google Maps Platform Terms of Service</a>.</p>
     <div class="small">Data from the Google <a href="https://developers.google.com/maps/documentation/places/web-service/place-details" target="_blank" rel="noopener">Place Details (New)</a> API.</div>
   </details>
-  <footer>Version 2026.12.03.10 &middot; TxAgBQ</footer>
+  <footer>Version 2026.12.03.11 &middot; TxAgBQ</footer>
 </main>
 <script>
 
@@ -240,6 +240,9 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
     return points;
   }
 
+  let placeTitle = ''; // name of the place on screen, '' if Google sent none
+  const withName = (text) => placeTitle ? `Name: ${placeTitle}\n${text}` : text;
+
   // Name on one line, coordinates on the next.
   function copyText(button, text) {
     const original = button.dataset.label || (button.dataset.label = button.textContent);
@@ -297,7 +300,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
     main.append(box, left);
     const copy = document.createElement('button');
     copy.textContent = 'Copy';
-    copy.addEventListener('click', () => copyText(copy, box.dataset.text));
+    copy.addEventListener('click', () => copyText(copy, withName(box.dataset.text)));
     row.append(main, copy);
     return row;
   }
@@ -348,6 +351,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
       if (seq !== lookupSeq) return;
 
       const points = collectPoints(data);
+      placeTitle = ((data.displayName && data.displayName.text) || '').trim();
       $('placeName').textContent = (data.displayName && data.displayName.text) || '(no name returned)';
       $('placeAddr').textContent = data.formattedAddress || '';
       $('placeIdEcho').textContent = data.id;
@@ -407,7 +411,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
   });
   $('copySelectedBtn').addEventListener('click', () => {
     const text = pointBoxes().filter((b) => b.checked).map((b) => b.dataset.text).join('\n');
-    copyText($('copySelectedBtn'), text);
+    copyText($('copySelectedBtn'), withName(text));
   });
   $('lookupBtn').addEventListener('click', lookupPlace);
   $('placeId').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupPlace(); });
