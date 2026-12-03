@@ -93,7 +93,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
     </ol>
     <div class="small">Data from the Google <a href="https://developers.google.com/maps/documentation/places/web-service/place-details" target="_blank" rel="noopener">Place Details (New)</a> API.</div>
   </details>
-  <footer>Version 2026.12.03.05 &middot; TxAgBQ</footer>
+  <footer>Version 2026.12.03.06 &middot; TxAgBQ</footer>
 </main>
 <script>
 
@@ -184,6 +184,8 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
         map = new google.maps.Map($('map'), { center: { lat: 31.0, lng: -99.0 }, zoom: 6, mapId: 'DEMO_MAP_ID' });
         const search = new google.maps.places.PlaceAutocompleteElement();
         $('autocompleteContainer').appendChild(search);
+        // Google's error event carries no reason, so name the likely ones.
+        search.addEventListener('gmp-error', () => showError('Google refused the name search. Most likely your API key hit its daily search limit (every letter you type can count as a search), which resets the next day. Also check that Places API (New) is enabled for the key. Look Up with a Place ID or WME permalink on the right may still work.'));
         search.addEventListener('gmp-select', async ({ placePrediction }) => {
           try {
             const place = placePrediction.toPlace();
@@ -297,6 +299,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
         }
       });
       const data = await response.json();
+      if (response.status === 429) throw new Error('Your API key hit its Google limit for lookups. Daily limits reset the next day. ' + ((data.error && data.error.message) || ''));
       if (!response.ok) throw new Error((data.error && data.error.message) || `Request failed (${response.status})`);
       if (seq !== lookupSeq) return;
 
