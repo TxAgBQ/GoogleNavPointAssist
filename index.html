@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Place Point Finder</title>
+<title>Google NavPoint Assist</title>
 <style>
 :root{--bg:#10192b;--panel:#17233b;--line:#263352;--text:#e7ecf3;--dim:#93a1bd;--accent:#f4c95d;--error:#e2665a;--mono:Consolas,Menlo,monospace}
 *{box-sizing:border-box}
@@ -43,7 +43,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
 <body>
 <main>
   <header>
-    <h1>Place Point Finder</h1>
+    <h1>Google NavPoint Assist</h1>
     <button id="gearBtn" title="API key settings" aria-label="API key settings">&#9881;</button>
   </header>
 
@@ -84,6 +84,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
     <summary>Help</summary>
     <ol>
       <li>Click the gear and save your API key. You only do this once per browser.</li>
+      <li>Your API key is stored only in this browser on your computer. It's sent only to Google to run your lookups. It isn't sent to the page's author or anyone else. To erase it, click the gear and then Remove key.</li>
       <li>Search for the place by name above the map. Picking it looks it up right away.</li>
       <li>Or, in WME, select the Google Maps pin, copy its permalink, paste it on the right and click Look Up. A Place ID works too.</li>
       <li>Copy the coordinates you need (usually a navigation point) and paste them into WME's search bar.</li>
@@ -91,7 +92,7 @@ footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
     </ol>
     <div class="small">Data from the Google <a href="https://developers.google.com/maps/documentation/places/web-service/place-details" target="_blank" rel="noopener">Place Details (New)</a> API.</div>
   </details>
-  <footer>Version 2026.12.03.02 &middot; TxAgBQ</footer>
+  <footer>Version 2026.12.03.04 &middot; TxAgBQ</footer>
 </main>
 <script>
 
