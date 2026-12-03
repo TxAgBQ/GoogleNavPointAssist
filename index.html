@@ -5,386 +5,105 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Place Point Finder</title>
 <style>
-  :root {
-    --bg: #10192b;
-    --panel: #17233b;
-    --panel-line: #263352;
-    --text: #e7ecf3;
-    --text-dim: #93a1bd;
-    --accent: #f4c95d;
-    --accent-dim: #a98a3f;
-    --road: #4c9f8b;
-    --error: #e2665a;
-    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  }
-
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--sans);
-    line-height: 1.5;
-    padding: 32px 16px 64px;
-  }
-
-  main {
-    max-width: 640px;
-    margin: 0 auto;
-  }
-
-  h1 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    margin: 0 0 4px;
-  }
-
-  .subtitle {
-    color: var(--text-dim);
-    font-size: 0.9rem;
-    margin: 0 0 28px;
-  }
-
-  section {
-    background: var(--panel);
-    border: 1px solid var(--panel-line);
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 20px;
-  }
-
-  section h2 {
-    font-size: 0.95rem;
-    font-weight: 600;
-    margin: 0 0 12px;
-    color: var(--text);
-  }
-
-  ol {
-    margin: 0;
-    padding-left: 20px;
-    color: var(--text-dim);
-    font-size: 0.9rem;
-  }
-
-  ol li { margin-bottom: 10px; }
-  ol li:last-child { margin-bottom: 0; }
-
-  label {
-    display: block;
-    font-size: 0.85rem;
-    color: var(--text-dim);
-    margin-bottom: 6px;
-  }
-
-  input[type="text"],
-  input[type="password"] {
-    width: 100%;
-    background: var(--bg);
-    border: 1px solid var(--panel-line);
-    border-radius: 5px;
-    color: var(--text);
-    padding: 10px 12px;
-    font-family: var(--mono);
-    font-size: 0.9rem;
-  }
-
-  input[type="text"]:focus,
-  input[type="password"]:focus {
-    outline: none;
-    border-color: var(--accent-dim);
-  }
-
-  .field { margin-bottom: 14px; }
-
-  .key-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.8rem;
-    color: var(--text-dim);
-    margin-top: 6px;
-  }
-
-  button {
-    font-family: var(--sans);
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    border-radius: 5px;
-    padding: 10px 18px;
-  }
-
-  .btn-primary {
-    background: var(--accent);
-    color: #10192b;
-  }
-
-  .btn-primary:hover { background: #f7d67e; }
-  .btn-primary:disabled { background: var(--accent-dim); cursor: default; }
-
-  .btn-copy {
-    background: var(--panel-line);
-    color: var(--text);
-    font-size: 0.75rem;
-    padding: 5px 10px;
-    flex-shrink: 0;
-  }
-
-  .btn-copy:hover { background: #34456c; }
-
-  .result {
-    display: none;
-  }
-
-  .result.visible { display: block; }
-
-  .point-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--panel-line);
-  }
-
-  .point-row:last-child { border-bottom: none; }
-
-  .point-label {
-    font-size: 0.85rem;
-    color: var(--text-dim);
-  }
-
-  .point-tag {
-    display: inline-block;
-    font-size: 0.7rem;
-    color: var(--road);
-    border: 1px solid var(--road);
-    border-radius: 4px;
-    padding: 1px 6px;
-    margin-left: 6px;
-  }
-
-  .point-coords {
-    font-family: var(--mono);
-    font-size: 0.85rem;
-  }
-
-  .point-none {
-    color: var(--text-dim);
-    font-size: 0.85rem;
-    font-style: italic;
-  }
-
-  .error-box {
-    display: none;
-    background: rgba(226, 102, 90, 0.1);
-    border: 1px solid var(--error);
-    color: var(--error);
-    border-radius: 5px;
-    padding: 12px;
-    font-size: 0.85rem;
-    margin-top: 14px;
-  }
-
-  .error-box.visible { display: block; }
-
-  .place-name {
-    font-size: 1.05rem;
-    font-weight: 700;
-    margin-bottom: 2px;
-  }
-
-  .place-id {
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    color: var(--text-dim);
-    margin-bottom: 16px;
-  }
+:root{--bg:#10192b;--panel:#17233b;--line:#263352;--text:#e7ecf3;--dim:#93a1bd;--accent:#f4c95d;--error:#e2665a;--mono:Consolas,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:14px}
+main{max-width:1200px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{font-size:1.3rem;margin:0}
+button{font:600 .85rem inherit;font-family:inherit;cursor:pointer;border:0;border-radius:5px;padding:9px 14px;background:var(--line);color:var(--text);box-shadow:0 3px 0 rgba(0,0,0,.55);transition:transform .05s,box-shadow .05s}
+button:active,button.pressed{transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,.55),inset 0 2px 5px rgba(0,0,0,.45)}
+button:disabled{opacity:.6;cursor:default}
+.primary{background:var(--accent);color:#10192b}
+#gearBtn{font-size:1.25rem;padding:5px 11px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+input[type=text],input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:5px;color:var(--text);padding:9px 11px;font:.9rem var(--mono)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row input{flex:1;min-width:180px;width:auto!important}
+.small{font-size:.8rem;color:var(--dim)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:12px;align-items:start}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+#autocompleteContainer{margin-bottom:8px;color-scheme:light}
+#autocompleteContainer>*{width:100%}
+#map{height:calc(100vh - 230px);min-height:360px;border-radius:6px;overflow:hidden;background:var(--bg)}
+.point-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.point-row:last-child{border-bottom:0}
+.badge{display:inline-block;min-width:30px;text-align:center;border-radius:10px;padding:1px 7px;font-weight:700;font-size:.75rem;margin-right:7px;border:2px solid #fff}
+.coords{font:.8rem var(--mono);margin-top:3px}
+.place-name{font-weight:700;font-size:1.05rem}
+.error{display:none;border:1px solid var(--error);color:var(--error);border-radius:5px;padding:10px;font-size:.85rem;margin-bottom:12px}
+details{margin-top:4px}
+summary{cursor:pointer;font-weight:600}
+li{margin-bottom:6px;color:var(--dim);font-size:.88rem}
+a{color:var(--accent)}
+footer{text-align:center;font-size:.75rem;color:var(--dim);margin-top:10px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
+  <header>
+    <h1>Place Point Finder</h1>
+    <button id="gearBtn" title="API key settings" aria-label="API key settings">&#9881;</button>
+  </header>
 
-  <h1>Place Point Finder</h1>
-  <p class="subtitle">Look up a Google Place's pin, entrance, and navigation point &mdash; the exact spot Google would actually route a driver to.</p>
+  <div class="panel" id="settings" hidden>
+    <div class="small" style="margin-bottom:6px">Your Google Maps Platform API key. It needs billing on, with Places API (New) and Maps JavaScript API enabled. It's saved only in this browser.</div>
+    <div class="row">
+      <input type="password" id="apiKey" placeholder="AIza..." autocomplete="off">
+      <button class="primary" id="saveKeyBtn">Save key</button>
+      <button id="removeKeyBtn">Remove key</button>
+    </div>
+  </div>
 
-  <section>
-    <h2>How to use this</h2>
+  <div class="error" id="errorBox"></div>
+
+  <div class="layout">
+    <div class="panel">
+      <div id="autocompleteContainer"></div>
+      <div id="map"></div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="small" style="margin-bottom:6px">Or paste a Place ID or WME permalink</div>
+        <div class="row">
+          <input type="text" id="placeId" placeholder="ChIJ... or a permalink">
+          <button class="primary" id="lookupBtn">Look Up</button>
+        </div>
+      </div>
+      <div class="panel" id="results" hidden>
+        <div class="place-name" id="placeName"></div>
+        <div class="small" id="placeAddr"></div>
+        <div class="small" id="placeIdEcho" style="font-family:var(--mono);word-break:break-all"></div>
+        <div id="points"></div>
+      </div>
+    </div>
+  </div>
+
+  <details class="panel">
+    <summary>Help</summary>
     <ol>
-      <li>In WME, select the Google Maps pin you're checking, then copy its permalink and paste it here. Or paste just the Place ID, if you know it. Not sure which place you need? Use "Search Google Maps directly" below to find and confirm it visually instead.</li>
-      <li>Paste that below, along with your Google Maps Platform API key (it needs billing on, with both Places API (New) and Maps JavaScript API enabled).</li>
-      <li>Click Look Up. Copy whichever coordinate you need &mdash; usually the Navigation Point &mdash; and paste it into WME's search bar to jump to that spot.</li>
+      <li>Click the gear and save your API key. You only do this once per browser.</li>
+      <li>Search for the place by name above the map. Picking it looks it up right away.</li>
+      <li>Or, in WME, select the Google Maps pin, copy its permalink, paste it on the right and click Look Up. A Place ID works too.</li>
+      <li>Copy the coordinates you need (usually a navigation point) and paste them into WME's search bar.</li>
+      <li>Map labels match the list: Pin, E = entrance, P = parking navigation point, N or another letter = other navigation points.</li>
     </ol>
-  </section>
-
-  <section>
-    <h2>Look up a place</h2>
-
-    <div class="field">
-      <label for="apiKey">API key</label>
-      <input type="password" id="apiKey" placeholder="AIza...">
-      <div class="key-row">
-        <input type="checkbox" id="rememberKey">
-        <label for="rememberKey" style="margin:0;">Remember this key on this device</label>
-      </div>
-    </div>
-
-    <div class="field">
-      <label for="placeId">Place ID or WME permalink</label>
-      <input type="text" id="placeId" placeholder="ChIJ... or a WME permalink">
-    </div>
-
-    <button class="btn-primary" id="lookupBtn">Look Up</button>
-
-    <div class="error-box" id="errorBox"></div>
-  </section>
-
-  <section>
-    <h2>Or search Google Maps directly</h2>
-    <p style="font-size:0.85rem;color:var(--text-dim);margin:0 0 12px;">
-      Type a place name, pick it from the suggestions, and confirm it's the right one on the map before looking it up.
-    </p>
-    <button class="btn-primary" id="enableMapSearchBtn">Enable Map Search</button>
-    <div id="autocompleteContainer" style="margin-top:10px;"></div>
-    <div id="mapContainer" style="height:280px;border-radius:6px;overflow:hidden;margin-top:10px;display:none;"></div>
-    <div id="mapSelectedInfo" style="display:none;margin-top:10px;"></div>
-  </section>
-
-  <section class="result" id="resultSection">
-    <div class="place-name" id="placeName"></div>
-    <div class="place-id" id="placeIdEcho"></div>
-
-    <div id="resultsMapContainer" style="height:320px;border-radius:6px;overflow:hidden;display:none;margin-bottom:16px;"></div>
-    <p id="resultsMapLegend" style="display:none;font-size:0.75rem;color:var(--text-dim);margin:-10px 0 16px;">
-      Pin = red &middot; E# = entrance &middot; P# = parking navigation point &middot; other letters = other navigation point types
-    </p>
-
-    <div class="point-row">
-      <div class="point-label" style="color:red;">Pin location</div>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span class="point-coords" id="pinCoords"></span>
-        <button class="btn-copy" data-copy-target="pinCoords">Copy</button>
-      </div>
-    </div>
-
-    <div id="entrancesContainer"></div>
-    <div id="navPointsContainer"></div>
-  </section>
-
-  <p class="subtitle" style="text-align:center;font-size:0.75rem;">Version 2026.12.03.01 &middot; TxAgBQ</p>
-
+    <div class="small">Data from the Google <a href="https://developers.google.com/maps/documentation/places/web-service/place-details" target="_blank" rel="noopener">Place Details (New)</a> API.</div>
+  </details>
+  <footer>Version 2026.12.03.02 &middot; TxAgBQ</footer>
 </main>
-
 <script>
-  const lookupBtn = document.getElementById('lookupBtn');
-  const apiKeyInput = document.getElementById('apiKey');
-  const rememberKeyCheckbox = document.getElementById('rememberKey');
-  const placeIdInput = document.getElementById('placeId');
-  const errorBox = document.getElementById('errorBox');
-  const resultSection = document.getElementById('resultSection');
-  const placeNameEl = document.getElementById('placeName');
-  const placeIdEchoEl = document.getElementById('placeIdEcho');
-  const pinCoordsEl = document.getElementById('pinCoords');
-  const entrancesContainer = document.getElementById('entrancesContainer');
-  const navPointsContainer = document.getElementById('navPointsContainer');
 
-  // Restore a remembered key, if any, on load.
-  const savedKey = localStorage.getItem('placePointFinder.apiKey');
-  if (savedKey) {
-    apiKeyInput.value = savedKey;
-    rememberKeyCheckbox.checked = true;
-  }
+  const KEY_NAME = 'placePointFinder.apiKey';
+  const $ = (id) => document.getElementById(id);
+  let apiKey = '';
+  try { apiKey = localStorage.getItem(KEY_NAME) || ''; } catch (e) {}
+  let loadedKey = null, map = null, mapReady = null, markers = [], lookupSeq = 0;
 
   function formatCoords(location) {
     return `${location.latitude}, ${location.longitude}`;
   }
-
-  function buildPointRow(label, location, tag, labelColor) {
-    const row = document.createElement('div');
-    row.className = 'point-row';
-
-    const labelDiv = document.createElement('div');
-    labelDiv.className = 'point-label';
-    labelDiv.textContent = label;
-    if (labelColor) labelDiv.style.color = labelColor;
-    if (tag) {
-      const tagSpan = document.createElement('span');
-      tagSpan.className = 'point-tag';
-      tagSpan.textContent = tag;
-      labelDiv.appendChild(tagSpan);
-    }
-
-    const right = document.createElement('div');
-    right.style.display = 'flex';
-    right.style.alignItems = 'center';
-    right.style.gap = '10px';
-
-    const coordsSpan = document.createElement('span');
-    coordsSpan.className = 'point-coords';
-    coordsSpan.textContent = formatCoords(location);
-
-    const copyBtn = document.createElement('button');
-    copyBtn.className = 'btn-copy';
-    copyBtn.textContent = 'Copy';
-    copyBtn.addEventListener('click', () => {
-      navigator.clipboard.writeText(coordsSpan.textContent).then(() => {
-        copyBtn.textContent = 'Copied';
-        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1200);
-      });
-    });
-
-    right.appendChild(coordsSpan);
-    right.appendChild(copyBtn);
-    row.appendChild(labelDiv);
-    row.appendChild(right);
-    return row;
-  }
-
-  function buildNoneRow(label, labelColor) {
-    const row = document.createElement('div');
-    row.className = 'point-row';
-    const labelDiv = document.createElement('div');
-    labelDiv.className = 'point-label';
-    labelDiv.textContent = label;
-    if (labelColor) labelDiv.style.color = labelColor;
-    const noneSpan = document.createElement('div');
-    noneSpan.className = 'point-none';
-    noneSpan.textContent = 'None returned for this place';
-    row.appendChild(labelDiv);
-    row.appendChild(noneSpan);
-    return row;
-  }
-
-  function classifyInput(input) {
-    const trimmed = input.trim();
-
-    // A full WME permalink with a googlePlaces= parameter.
-    try {
-      const url = new URL(trimmed);
-      const fromQuery = url.searchParams.get('googlePlaces');
-      if (fromQuery) return fromQuery;
-    } catch (e) {
-      // Not a URL — keep checking other formats.
-    }
-
-    // A raw Place ID, or a Place ID buried in other pasted text.
-    const placeIdMatch = trimmed.match(/ChIJ[A-Za-z0-9_-]+/);
-    if (placeIdMatch) return placeIdMatch[0];
-
-    // Fall back to treating it as a raw Place ID and letting the API's own
-    // error message explain if that's wrong.
-    return trimmed;
-  }
-
-  // ---------- Results map (plots pin, entrances, and navigation points) ----------
-
-  let resultsMap = null;
-  let resultsMarkers = [];
 
   const MARKER_COLORS = {
     red:    { bg: '#e53935', text: '#ffffff' },
@@ -393,26 +112,6 @@
     purple: { bg: '#8e24aa', text: '#ffffff' },
     yellow: { bg: '#fdd835', text: '#10192b' }
   };
-
-  async function ensureResultsMap() {
-    const apiKey = apiKeyInput.value.trim();
-    await loadGoogleMapsScript(apiKey);
-    await google.maps.importLibrary('maps');
-    await google.maps.importLibrary('marker');
-
-    if (!resultsMap) {
-      resultsMap = new google.maps.Map(document.getElementById('resultsMapContainer'), {
-        center: { lat: 0, lng: 0 },
-        zoom: 2,
-        mapId: 'DEMO_MAP_ID' // required by AdvancedMarkerElement
-      });
-    }
-  }
-
-  function clearResultsMarkers() {
-    resultsMarkers.forEach(m => { m.map = null; });
-    resultsMarkers = [];
-  }
 
   function buildMarkerContent(label, colorName) {
     const { bg, text } = MARKER_COLORS[colorName] || MARKER_COLORS.red;
@@ -439,158 +138,6 @@
     return el;
   }
 
-  function addResultMarker(location, label, colorName, title) {
-    const marker = new google.maps.marker.AdvancedMarkerElement({
-      map: resultsMap,
-      position: { lat: location.latitude, lng: location.longitude },
-      content: buildMarkerContent(label, colorName),
-      title: title
-    });
-    resultsMarkers.push(marker);
-    return marker;
-  }
-
-  async function plotResultsOnMap(data) {
-    await ensureResultsMap();
-    clearResultsMarkers();
-
-    const bounds = new google.maps.LatLngBounds();
-
-    const pinMarker = addResultMarker(data.location, null, 'red', 'Pin location');
-    bounds.extend(pinMarker.position);
-
-    if (data.entrances && data.entrances.length > 0) {
-      data.entrances.forEach((entrance, i) => {
-        const label = `E${i + 1}`;
-        const m = addResultMarker(entrance.location, label, 'blue', `${label} — Entrance`);
-        bounds.extend(m.position);
-      });
-    }
-
-    if (data.navigationPoints && data.navigationPoints.length > 0) {
-      const counters = {};
-      data.navigationPoints.forEach((navPoint) => {
-        const usages = navPoint.usages || [];
-        let prefix, color;
-        if (usages.includes('PARKING')) {
-          prefix = 'P';
-          color = 'green';
-        } else if (usages.length > 0) {
-          prefix = usages[0][0].toUpperCase();
-          color = 'purple';
-        } else {
-          prefix = 'N';
-          color = 'yellow';
-        }
-        counters[prefix] = (counters[prefix] || 0) + 1;
-        const label = `${prefix}${counters[prefix]}`;
-        const m = addResultMarker(navPoint.location, label, color, `${label} — ${usages.join(', ') || 'Navigation point'}`);
-        bounds.extend(m.position);
-      });
-    }
-
-    resultsMap.fitBounds(bounds);
-    document.getElementById('resultsMapContainer').style.display = 'block';
-    document.getElementById('resultsMapLegend').style.display = 'block';
-
-    // Force a resize/redraw in case the container was hidden (display:none) when the map was first created.
-    google.maps.event.trigger(resultsMap, 'resize');
-    resultsMap.fitBounds(bounds);
-  }
-
-  async function lookupPlace() {
-    const apiKey = apiKeyInput.value.trim();
-    const rawInput = placeIdInput.value;
-
-    errorBox.classList.remove('visible');
-    errorBox.textContent = '';
-    resultSection.classList.remove('visible');
-
-    if (!apiKey) {
-      errorBox.textContent = 'Enter your API key first.';
-      errorBox.classList.add('visible');
-      return;
-    }
-    if (!rawInput.trim()) {
-      errorBox.textContent = 'Enter a Place ID or permalink first.';
-      errorBox.classList.add('visible');
-      return;
-    }
-
-    if (rememberKeyCheckbox.checked) {
-      localStorage.setItem('placePointFinder.apiKey', apiKey);
-    } else {
-      localStorage.removeItem('placePointFinder.apiKey');
-    }
-
-    lookupBtn.disabled = true;
-    lookupBtn.textContent = 'Looking up…';
-
-    try {
-      const placeId = classifyInput(rawInput);
-
-      const response = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
-        headers: {
-          'X-Goog-Api-Key': apiKey,
-          'X-Goog-FieldMask': 'id,displayName,location,entrances,navigationPoints'
-        }
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        const message = (data && data.error && data.error.message) || `Request failed (${response.status})`;
-        throw new Error(message);
-      }
-
-      placeNameEl.textContent = (data.displayName && data.displayName.text) || '(no name returned)';
-      placeIdEchoEl.textContent = data.id;
-      pinCoordsEl.textContent = formatCoords(data.location);
-
-      entrancesContainer.innerHTML = '';
-      if (data.entrances && data.entrances.length > 0) {
-        data.entrances.forEach((entrance, i) => {
-          const label = data.entrances.length > 1 ? `Entrance ${i + 1}` : 'Entrance';
-          entrancesContainer.appendChild(buildPointRow(label, entrance.location, null, 'blue'));
-        });
-      } else {
-        entrancesContainer.appendChild(buildNoneRow('Entrance', 'blue'));
-      }
-
-      navPointsContainer.innerHTML = '';
-      if (data.navigationPoints && data.navigationPoints.length > 0) {
-        data.navigationPoints.forEach((navPoint, i) => {
-          const usage = (navPoint.usages && navPoint.usages[0]) || null;
-          const label = data.navigationPoints.length > 1 ? `Navigation point ${i + 1}` : 'Navigation point';
-          navPointsContainer.appendChild(buildPointRow(label, navPoint.location, usage, 'green'));
-        });
-      } else {
-        navPointsContainer.appendChild(buildNoneRow('Navigation point', 'green'));
-      }
-
-      resultSection.classList.add('visible');
-
-      try {
-        await plotResultsOnMap(data);
-      } catch (mapErr) {
-        // Don't let a map-plotting failure hide the text results above it.
-        console.warn('Could not plot results on map:', mapErr.message);
-      }
-    } catch (err) {
-      errorBox.textContent = err.message;
-      errorBox.classList.add('visible');
-    } finally {
-      lookupBtn.disabled = false;
-      lookupBtn.textContent = 'Look Up';
-    }
-  }
-
-  // ---------- Map search (optional visual search + confirm) ----------
-
-  let mapSearchInitialized = false;
-  let searchMap = null;
-  let searchMarker = null;
-
   function loadGoogleMapsScript(apiKey) {
     return new Promise((resolve, reject) => {
       if (window.google && window.google.maps && window.google.maps.importLibrary) {
@@ -614,88 +161,200 @@
     });
   }
 
-  async function initMapSearch() {
-    const apiKey = apiKeyInput.value.trim();
-    if (!apiKey) {
-      errorBox.textContent = 'Enter your API key first, then enable map search.';
-      errorBox.classList.add('visible');
-      return;
-    }
-    if (mapSearchInitialized) return;
 
-    const enableBtn = document.getElementById('enableMapSearchBtn');
-    enableBtn.disabled = true;
-    enableBtn.textContent = 'Loading…';
+  function showError(msg) {
+    $('errorBox').textContent = msg || '';
+    $('errorBox').style.display = msg ? 'block' : 'none';
+  }
 
-    try {
-      await loadGoogleMapsScript(apiKey);
-      await google.maps.importLibrary('places');
-      await google.maps.importLibrary('maps');
-      await google.maps.importLibrary('marker');
+  // Google rejects a bad key after the script loads, through this hook.
+  window.gm_authFailure = () => showError('Google rejected the API key. Click the gear to check it.');
 
-      const placeAutocomplete = new google.maps.places.PlaceAutocompleteElement();
-      document.getElementById('autocompleteContainer').appendChild(placeAutocomplete);
-
-      const mapDiv = document.getElementById('mapContainer');
-      mapDiv.style.display = 'block';
-      searchMap = new google.maps.Map(mapDiv, {
-        center: { lat: 39.8283, lng: -98.5795 },
-        zoom: 4,
-        mapId: 'DEMO_MAP_ID' // required by AdvancedMarkerElement
-      });
-      searchMarker = new google.maps.marker.AdvancedMarkerElement({ map: searchMap });
-
-      placeAutocomplete.addEventListener('gmp-select', async ({ placePrediction }) => {
-        const place = placePrediction.toPlace();
-        await place.fetchFields({ fields: ['id', 'displayName', 'formattedAddress', 'location'] });
-
-        searchMap.setCenter(place.location);
-        searchMap.setZoom(17);
-        searchMarker.position = place.location;
-
-        const infoDiv = document.getElementById('mapSelectedInfo');
-        infoDiv.style.display = 'block';
-        infoDiv.innerHTML = '';
-
-        const nameEl = document.createElement('div');
-        nameEl.style.fontWeight = '700';
-        nameEl.textContent = place.displayName || '(no name)';
-
-        const addrEl = document.createElement('div');
-        addrEl.style.fontSize = '0.85rem';
-        addrEl.style.color = 'var(--text-dim)';
-        addrEl.textContent = place.formattedAddress || '';
-
-        const useBtn = document.createElement('button');
-        useBtn.className = 'btn-primary';
-        useBtn.style.marginTop = '10px';
-        useBtn.textContent = 'Use this place';
-        useBtn.addEventListener('click', () => {
-          placeIdInput.value = place.id;
-          lookupPlace();
+  // Loads the map and the search box once. A failed attempt can be retried.
+  function ensureMap() {
+    if (!mapReady) {
+      mapReady = (async () => {
+        loadedKey = apiKey;
+        await loadGoogleMapsScript(apiKey);
+        await google.maps.importLibrary('places');
+        await google.maps.importLibrary('maps');
+        await google.maps.importLibrary('marker');
+        map = new google.maps.Map($('map'), { center: { lat: 31.0, lng: -99.0 }, zoom: 6, mapId: 'DEMO_MAP_ID' });
+        const search = new google.maps.places.PlaceAutocompleteElement();
+        $('autocompleteContainer').appendChild(search);
+        search.addEventListener('gmp-select', async ({ placePrediction }) => {
+          try {
+            const place = placePrediction.toPlace();
+            await place.fetchFields({ fields: ['id'] });
+            $('placeId').value = place.id;
+            lookupPlace();
+          } catch (err) { showError(err.message); }
         });
+      })().catch((err) => { mapReady = null; throw err; });
+    }
+    return mapReady;
+  }
 
-        infoDiv.appendChild(nameEl);
-        infoDiv.appendChild(addrEl);
-        infoDiv.appendChild(useBtn);
+  // A WME permalink can carry several comma-separated Google places; use the first.
+  function classifyInput(input) {
+    const trimmed = input.trim();
+    try {
+      const ids = new URL(trimmed).searchParams.get('googlePlaces');
+      if (ids) return ids.split(',')[0].trim();
+    } catch (e) {}
+    const match = trimmed.match(/ChIJ[A-Za-z0-9_-]+/);
+    return match ? match[0] : trimmed;
+  }
+
+  // One list of points drives both the list and the map, so labels always match.
+  function collectPoints(data) {
+    const points = [];
+    if (data.location) points.push({ label: 'Pin', color: 'red', name: 'Pin location', location: data.location });
+    (data.entrances || []).forEach((e, i) => {
+      points.push({ label: `E${i + 1}`, color: 'blue', name: 'Entrance', location: e.location });
+    });
+    const counts = {};
+    (data.navigationPoints || []).forEach((n) => {
+      const usages = n.usages || [];
+      const prefix = usages.includes('PARKING') ? 'P' : usages.length ? usages[0][0] : 'N';
+      const color = prefix === 'P' ? 'green' : usages.length ? 'purple' : 'yellow';
+      counts[prefix] = (counts[prefix] || 0) + 1;
+      const extra = [n.displayName && n.displayName.text, usages.join(', '), (n.travelModes || []).join(', ')].filter(Boolean);
+      points.push({ label: `${prefix}${counts[prefix]}`, color, name: ['Navigation point', ...extra].join(' · '), location: n.location });
+    });
+    return points;
+  }
+
+  function buildRow(point) {
+    const row = document.createElement('div');
+    row.className = 'point-row';
+    const left = document.createElement('div');
+    const badge = document.createElement('span');
+    badge.className = 'badge';
+    badge.textContent = point.label;
+    badge.style.background = MARKER_COLORS[point.color].bg;
+    badge.style.color = MARKER_COLORS[point.color].text;
+    const name = document.createElement('span');
+    name.className = 'small';
+    name.textContent = point.name;
+    const coords = document.createElement('div');
+    coords.className = 'coords';
+    coords.textContent = formatCoords(point.location);
+    left.append(badge, name, coords);
+    const copy = document.createElement('button');
+    copy.textContent = 'Copy';
+    copy.addEventListener('click', () => {
+      navigator.clipboard.writeText(coords.textContent).then(() => {
+        copy.textContent = 'Copied';
+        copy.classList.add('pressed');
+        setTimeout(() => { copy.textContent = 'Copy'; copy.classList.remove('pressed'); }, 1200);
+      }).catch(() => showError('Could not copy. Select the coordinates and press Ctrl+C.'));
+    });
+    row.append(left, copy);
+    return row;
+  }
+
+  function noneRow(text) {
+    const row = document.createElement('div');
+    row.className = 'point-row small';
+    row.textContent = text;
+    return row;
+  }
+
+  function plot(points) {
+    markers.forEach((m) => { m.map = null; });
+    markers = [];
+    if (!points.length) return;
+    const bounds = new google.maps.LatLngBounds();
+    points.forEach((p) => {
+      const position = { lat: p.location.latitude, lng: p.location.longitude };
+      markers.push(new google.maps.marker.AdvancedMarkerElement({
+        map, position, title: `${p.label}: ${p.name}`,
+        content: buildMarkerContent(p.label === 'Pin' ? null : p.label, p.color)
+      }));
+      bounds.extend(position);
+    });
+    if (points.length === 1) { map.setCenter(bounds.getCenter()); map.setZoom(18); }
+    else map.fitBounds(bounds, 60);
+  }
+
+  async function lookupPlace() {
+    showError('');
+    if (!apiKey) { openSettings(true); showError('Save your API key first.'); return; }
+    if (!$('placeId').value.trim()) { showError('Enter a Place ID or permalink first.'); return; }
+    const seq = ++lookupSeq;
+    $('results').hidden = true;
+    $('lookupBtn').disabled = true;
+    $('lookupBtn').textContent = 'Looking up…';
+    try {
+      const placeId = classifyInput($('placeId').value);
+      const response = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}`, {
+        headers: {
+          'X-Goog-Api-Key': apiKey,
+          'X-Goog-FieldMask': 'id,displayName,formattedAddress,location,entrances,navigationPoints'
+        }
       });
+      const data = await response.json();
+      if (!response.ok) throw new Error((data.error && data.error.message) || `Request failed (${response.status})`);
+      if (seq !== lookupSeq) return;
 
-      mapSearchInitialized = true;
-      enableBtn.style.display = 'none';
+      const points = collectPoints(data);
+      $('placeName').textContent = (data.displayName && data.displayName.text) || '(no name returned)';
+      $('placeAddr').textContent = data.formattedAddress || '';
+      $('placeIdEcho').textContent = data.id;
+      const list = $('points');
+      list.innerHTML = '';
+      points.forEach((p) => list.appendChild(buildRow(p)));
+      if (!(data.entrances || []).length) list.appendChild(noneRow('No entrance returned for this place'));
+      if (!(data.navigationPoints || []).length) list.appendChild(noneRow('No navigation point returned for this place'));
+      $('results').hidden = false;
+
+      try { await ensureMap(); plot(points); }
+      catch (mapErr) { showError(`Coordinates loaded, but the map didn't: ${mapErr.message}`); }
     } catch (err) {
-      errorBox.textContent = err.message;
-      errorBox.classList.add('visible');
-      enableBtn.disabled = false;
-      enableBtn.textContent = 'Enable Map Search';
+      if (seq === lookupSeq) showError(err.message);
+    } finally {
+      if (seq === lookupSeq) {
+        $('lookupBtn').disabled = false;
+        $('lookupBtn').textContent = 'Look Up';
+      }
     }
   }
 
-  document.getElementById('enableMapSearchBtn').addEventListener('click', initMapSearch);
+  function openSettings(open) {
+    $('settings').hidden = !open;
+    $('gearBtn').classList.toggle('pressed', open);
+    if (open) $('apiKey').value = apiKey;
+  }
 
-  lookupBtn.addEventListener('click', lookupPlace);
-  placeIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupPlace(); });
-  apiKeyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupPlace(); });
+  function saveKey(value) {
+    try {
+      if (value) localStorage.setItem(KEY_NAME, value);
+      else localStorage.removeItem(KEY_NAME);
+    } catch (e) {
+      showError('This browser would not save the key. It will work until you close the page.');
+    }
+    apiKey = value;
+    // Google's script can only be loaded once, so a changed key needs a reload.
+    if (loadedKey !== null && loadedKey !== value) { location.reload(); return; }
+    openSettings(!value);
+    if (value) ensureMap().catch((err) => showError(err.message));
+  }
+
+  $('gearBtn').addEventListener('click', () => openSettings($('settings').hidden));
+  $('saveKeyBtn').addEventListener('click', () => {
+    const value = $('apiKey').value.trim();
+    if (!value) { showError('Paste your API key first.'); return; }
+    showError('');
+    saveKey(value);
+  });
+  $('removeKeyBtn').addEventListener('click', () => { $('apiKey').value = ''; saveKey(''); });
+  $('apiKey').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('saveKeyBtn').click(); });
+  $('lookupBtn').addEventListener('click', lookupPlace);
+  $('placeId').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupPlace(); });
+
+  if (apiKey) ensureMap().catch((err) => showError(err.message));
+  else openSettings(true);
 </script>
-
 </body>
 </html>
